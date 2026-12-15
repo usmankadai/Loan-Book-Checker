@@ -6,6 +6,7 @@ another rule already reports that, and one mistake should not show up twice.
 
 from collections.abc import Callable
 from datetime import date
+from decimal import Decimal, InvalidOperation
 
 from .rows import COLUMNS, Issue, LoanRow
 
@@ -61,17 +62,74 @@ def duplicate_refs(rows: list[LoanRow]) -> list[Issue]:
     return issues
 
 
+# The number columns, with (most digits, digits after the point) to match loans/models.py.
+NUMBER_COLUMNS = {
+    "principal": (12, 2),
+    "annual_rate": (6, 3),
+    "amount_repaid": (12, 2),
+    "balance": (12, 2),
+}
+
+
+def parse_number(text: str, column: str) -> Decimal | None:
+    """The value as a Decimal, or None if it is not a number that fits the column."""
+    try:
+        value = Decimal(text)
+    except InvalidOperation:
+        return None
+    if not value.is_finite():  # Decimal also accepts "NaN" and "Infinity"
+        return None
+    max_digits, places = NUMBER_COLUMNS[column]
+    _, digits, exponent = value.as_tuple()
+    decimals = max(0, -exponent)
+    whole = max(0, len(digits) + exponent)
+    if decimals > places or whole > max_digits - places:
+        return None
+    return value
+
+
+def number_problems(rows: list[LoanRow]) -> list[Issue]:
+    """Amounts and rates must be plain numbers, such as 10000 or 7.50."""
+    return [
+        Issue(row.number, column, "bad_number", f"'{text}' is not a valid number")
+        for row in rows
+        for column in NUMBER_COLUMNS
+        if (text := row.get(column)) and parse_number(text, column) is None
+    ]
+
+
 def balance_mismatch(rows: list[LoanRow]) -> list[Issue]:
-    """YOURS TO WRITE: principal minus amount_repaid must equal balance.
+    """Principal minus amount_repaid must equal balance, to the penny.
 
-    Use Decimal, not float (try 0.1 + 0.2 in a Python shell to see why). Skip rows where
-    any of the three is not a number. Use code "balance" and field "balance", and put the
-    expected figure in the message.
+    Decimal, never float: in floats 0.30 - 0.10 is 0.19999999999999998, not 0.20.
     """
-    return []
+    issues = []
+    for row in rows:
+        principal = parse_number(row.get("principal"), "principal")
+        repaid = parse_number(row.get("amount_repaid"), "amount_repaid")
+        balance = parse_number(row.get("balance"), "balance")
+        if principal is None or repaid is None or balance is None:
+            continue  # blank or unreadable: another rule reports it
+        expected = principal - repaid
+        if balance != expected:
+            issues.append(
+                Issue(
+                    row.number,
+                    "balance",
+                    "balance",
+                    f"Balance is {row.get('balance')}, but principal minus amount repaid is {expected}",
+                )
+            )
+    return issues
 
 
-RULES: tuple[Rule, ...] = (missing_values, date_problems, duplicate_refs, balance_mismatch)
+RULES: tuple[Rule, ...] = (
+    missing_values,
+    date_problems,
+    number_problems,
+    duplicate_refs,
+    balance_mismatch,
+)
 
 
 def run_checks(rows: list[LoanRow]) -> list[Issue]:

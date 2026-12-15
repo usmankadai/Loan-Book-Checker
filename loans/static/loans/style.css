@@ -127,3 +127,6 @@ td .button { min-height: 36px; padding: 0 14px; font-size: 15px; }
   main { padding: 24px 20px 40px; }
   td .button { min-height: 44px; }
 }
+
+.strong { font-weight: 700; }
+.col-file { width: 40%; }

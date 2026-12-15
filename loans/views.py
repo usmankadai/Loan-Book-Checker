@@ -1,26 +1,32 @@
-import csv
-import io
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
 
-from django.shortcuts import render
-
-from .checks import read_rows, run_checks
 from .checks.rows import FileError
 from .forms import UploadForm
+from .imports import import_file
+from .models import Import, Issue
 
 
 def check_file(request):
-    """Upload a file and see what is wrong with it. Nothing is saved yet (milestone 2)."""
+    """Upload a file. If it can be read, save it and go to its page."""
     form = UploadForm(request.POST or None, request.FILES or None)
-    context = {"form": form}
     if request.method == "POST" and form.is_valid():
+        upload = form.cleaned_data["file"]
         try:
-            # utf-8-sig: Excel adds an invisible marker to the start of the CSV files it saves.
-            text = form.cleaned_data["file"].read().decode("utf-8-sig")
-            rows = read_rows(io.StringIO(text, newline=""))
-        except UnicodeDecodeError:
-            form.add_error("file", "This is not a text file. Save it as CSV (UTF-8) and try again.")
-        except (FileError, csv.Error) as error:
+            saved = import_file(upload, upload.name)
+        except FileError as error:
             form.add_error("file", str(error))
         else:
-            context |= {"checked": True, "row_count": len(rows), "issues": run_checks(rows)}
-    return render(request, "loans/check_file.html", context)
+            return redirect("import_detail", pk=saved.pk)
+    # One query for the list, with the open issues counted by the database.
+    imports = Import.objects.annotate(
+        still_open=Count("loans__issues", filter=Q(loans__issues__status=Issue.Status.OPEN))
+    )[:10]
+    return render(request, "loans/check_file.html", {"form": form, "imports": imports})
+
+
+def import_detail(request, pk):
+    """One uploaded file and the problems found in it."""
+    upload = get_object_or_404(Import, pk=pk)
+    issues = Issue.objects.filter(loan__upload=upload).select_related("loan")
+    return render(request, "loans/import_detail.html", {"upload": upload, "issues": issues})

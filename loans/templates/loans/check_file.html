@@ -18,23 +18,29 @@
 
 <p class="notice">This is a demo. Use made-up data only.</p>
 
-{% if checked %}
-<section aria-labelledby="results">
-  <h2 id="results">{{ issues|length }} problem{{ issues|length|pluralize }} in {{ row_count }} row{{ row_count|pluralize }}</h2>
-  {% if issues %}
+{% if imports %}
+<section aria-labelledby="before">
+  <h2 id="before">Files checked before</h2>
   <div class="scroll">
   <table>
-    <thead><tr><th scope="col" class="number">Row</th><th scope="col">Field</th><th scope="col">Problem</th></tr></thead>
+    <thead><tr>
+      <th scope="col" class="col-file">File</th>
+      <th scope="col">Uploaded</th>
+      <th scope="col" class="number">Rows</th>
+      <th scope="col" class="number">Still open</th>
+    </tr></thead>
     <tbody>
-    {% for issue in issues %}
-      <tr><td class="number">{{ issue.row_number }}</td><td>{{ issue.field }}</td><td>{{ issue.message }}</td></tr>
+    {% for item in imports %}
+      <tr>
+        <td><a href="{% url 'import_detail' item.pk %}">{{ item.file_name }}</a></td>
+        <td>{{ item.uploaded_at|date:"j M Y, H:i" }}</td>
+        <td class="number">{{ item.row_count }}</td>
+        <td class="number strong">{{ item.still_open }}</td>
+      </tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
-  {% else %}
-  <p>Nothing wrong found.</p>
-  {% endif %}
 </section>
 {% endif %}
 {% endblock %}

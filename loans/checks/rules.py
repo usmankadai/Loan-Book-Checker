@@ -45,12 +45,20 @@ def date_problems(rows: list[LoanRow]) -> list[Issue]:
 
 
 def duplicate_refs(rows: list[LoanRow]) -> list[Issue]:
-    """YOURS TO WRITE: the same loan_ref must not appear twice.
-
-    Report the second and later rows, not the first. Use code "duplicate" and field
-    "loan_ref", and say in the message which row it repeats.
-    """
-    return []
+    """The same loan_ref must not appear twice. The first row is the original; the rest are reported."""
+    first_seen: dict[str, int] = {}  # loan_ref -> the row it first appeared on
+    issues = []
+    for row in rows:
+        ref = row.get("loan_ref")
+        if not ref:
+            continue  # blank: the missing rule reports it
+        if ref in first_seen:
+            issues.append(
+                Issue(row.number, "loan_ref", "duplicate", f"{ref} repeats row {first_seen[ref]}")
+            )
+        else:
+            first_seen[ref] = row.number
+    return issues
 
 
 def balance_mismatch(rows: list[LoanRow]) -> list[Issue]:

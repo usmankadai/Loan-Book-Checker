@@ -14,6 +14,15 @@ class Upload(SimpleTestCase):
     def test_page_loads(self):
         self.assertContains(self.client.get("/"), "Check a loan file")
 
+    def test_says_it_is_a_demo(self):
+        self.assertContains(self.client.get("/"), "This is a demo. Use made-up data only.")
+
+    def test_error_is_linked_to_the_file_field(self):
+        response = self.upload(b"loan_ref\nLN-0001\n")
+        self.assertContains(response, 'aria-invalid="true"')
+        self.assertContains(response, 'aria-describedby="id_file_error"')
+        self.assertContains(response, 'id="id_file_error"')
+
     def test_clean_file(self):
         self.assertContains(self.upload(f"{HEADER}\n{GOOD}\n".encode()), "Nothing wrong found.")
 

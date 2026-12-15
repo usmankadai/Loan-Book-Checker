@@ -5,11 +5,17 @@ services:
     ports: ["8000:8000"]
     environment:
       DEBUG: "0"
+      HTTPS: "0"  # plain http on your own machine; real deployments leave this out
       SECRET_KEY: local-only-change-me
       DATABASE_URL: postgres://loans:loans@db:5432/loans
     depends_on:
       db:
         condition: service_healthy
+    # Healthy once migrations have run and gunicorn answers the sign-in page.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/sign-in/')"]
+      interval: 3s
+      retries: 20
   db:
     image: postgres:17-alpine
     environment:

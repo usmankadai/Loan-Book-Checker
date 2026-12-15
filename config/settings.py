@@ -78,6 +78,30 @@ LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Europe/London"
 USE_TZ = True
 
+# HTTPS. On in production (DEBUG=0) unless HTTPS=0, which is only for running the
+# production image on your own machine over plain http (compose.yaml does this).
+HTTPS = os.environ.get("HTTPS", "0" if DEBUG else "1") == "1"
+if HTTPS:
+    SECURE_SSL_REDIRECT = True  # send http visitors to https
+    SESSION_COOKIE_SECURE = True  # never send the sign-in cookie over http
+    CSRF_COOKIE_SECURE = True
+    # Tell browsers to use https only. One hour to start: a mistake here locks visitors
+    # out until it expires. Raise HSTS_SECONDS once https is known to work.
+    SECURE_HSTS_SECONDS = int(os.environ.get("HSTS_SECONDS", "3600"))
+    # Covers only subdomains of the host the app is served on, such as www.<that host>.
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # Hosting platforms end https at their proxy and pass the request on over http,
+    # saying so in this header. Without it, the redirect above would loop forever.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Checks from `manage.py check --deploy` that I decided not to follow, and why.
+SILENCED_SYSTEM_CHECKS = [
+    # HSTS preload puts a domain on a list built into browsers. It needs a domain I own
+    # and a year-long commitment that is hard to undo. It does not fit a demo served on a
+    # hosting platform's address. Revisit if this moves to its own domain.
+    "security.W021",
+]
+
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

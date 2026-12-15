@@ -21,7 +21,40 @@ Every page needs a signed-in user, and there is no sign-up. Sign in to http://lo
 with the superuser, add a user, and put them in **Uploaders** or **Reviewers**. Then sign in as them
 at http://localhost:8000 and upload `sample_data/loans_messy.csv`.
 
-Run the tests with `python manage.py test`. Run it with Postgres with `docker compose up --build`.
+Run the tests with `python manage.py test`.
+
+To run it with Postgres, start Docker and run `docker compose up --build`. Then create your first
+user with `docker compose exec web python manage.py createsuperuser`.
+
+## Deploy
+
+The `Dockerfile` is the production image: gunicorn, with static files served by whitenoise. Each
+time it starts, it runs the migrations, which also create the Uploaders and Reviewers groups. Any
+host that runs a Docker image and gives it a Postgres database will do. Set these on the host:
+
+| Variable | Value |
+| --- | --- |
+| `DEBUG` | `0` |
+| `SECRET_KEY` | A long random string, kept secret. Make one with `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `DATABASE_URL` | The host's Postgres address, `postgres://user:password@host:5432/name` |
+| `ALLOWED_HOSTS` | The address the app is served on, such as `loans.example.com` |
+| `CSRF_TRUSTED_ORIGINS` | The same address with https, such as `https://loans.example.com` |
+
+With `DEBUG=0` the app only works over https:
+- http is redirected to https;
+- cookies are only sent over https;
+- browsers are told to use https for an hour (`HSTS_SECONDS`, which I will raise once https is known
+  to work).
+
+The host must end https at its proxy and set `X-Forwarded-Proto`, which hosting platforms do.
+
+After the first deploy, create the first user with `python manage.py createsuperuser` in the host's
+shell. Then add the other users in the admin.
+
+CI fails if `python manage.py check --deploy` gives any warning with these settings. I silenced one
+check, HSTS preload, and the reason is in `config/settings.py`.
+
+This is a demo: the upload page says to use made-up data only.
 
 ## What it checks
 

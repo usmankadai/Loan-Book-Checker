@@ -85,7 +85,10 @@
 
 {% elif status == "open" and total %}
 <p class="done-text">{{ counts.fixed }} value{{ counts.fixed|pluralize }} {{ counts.fixed|pluralize:"was,were" }} corrected and {{ counts.accepted }} {{ counts.accepted|pluralize:"was,were" }} accepted as {{ counts.accepted|pluralize:"it is,they are" }}.</p>
-<div class="actions"><a class="button" href="{% url 'check_file' %}">Check another file</a></div>
+<div class="actions">
+  <a class="button" href="{% url 'summary' upload.pk %}">See the summary</a>
+  <a class="button button-secondary" href="{% url 'check_file' %}">Check another file</a>
+</div>
 
 {% elif total %}
 <p>No {{ status }} problems yet.</p>

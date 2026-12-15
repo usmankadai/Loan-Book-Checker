@@ -1,0 +1,44 @@
+{% extends "loans/base.html" %}
+{% load loans_extras %}
+{% block title %}Summary of {{ upload.file_name }} – Loan Book Checker{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>Summary of {{ upload.file_name }}</h1>
+</div>
+
+{% if open_count %}
+<p class="warning"><strong>{{ open_count }} problem{{ open_count|pluralize }} {{ open_count|pluralize:"is,are" }} still open,</strong> so these figures may change. <a href="{% url 'import_detail' upload.pk %}">Review {{ open_count|pluralize:"it,them" }}</a></p>
+{% endif %}
+
+<section class="summary-table" aria-labelledby="book">
+  <h2 id="book">The whole book</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col" class="col-measure">Measure</th><th scope="col" class="number">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Total lent</td><td class="number strong">{{ summary.total_lent|money }}</td></tr>
+      <tr><td>Still owed</td><td class="number strong">{{ summary.total_owed|money }}</td></tr>
+      <tr><td>Owed on late loans ({{ summary.late_count }} of {{ summary.loan_count }})</td><td class="number strong">{{ summary.late_owed|money }}</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="summary-table" aria-labelledby="most">
+  <h2 id="most">Who owes the most</h2>
+  {% if summary.top_borrowers %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col" class="col-measure">Borrower</th><th scope="col" class="number">Still owed</th></tr></thead>
+    <tbody>
+    {% for row in summary.top_borrowers %}
+      <tr><td>{{ row.borrower }}</td><td class="number">{{ row.owed|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>No balances to add up yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

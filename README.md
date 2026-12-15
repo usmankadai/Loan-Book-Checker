@@ -2,6 +2,9 @@
 
 Upload a loan file and see every problem in it, with the row number to fix.
 
+Live demo: https://loan-book-checker.onrender.com. It needs an account, which I create on request.
+It runs on a free plan, so the first visit after a quiet spell can take up to a minute.
+
 > All data here is made up. `python manage.py make_sample` writes it.
 
 ## Run it
@@ -39,6 +42,7 @@ host that runs a Docker image and gives it a Postgres database will do. Set thes
 | `DATABASE_URL` | The host's Postgres address, `postgres://user:password@host:5432/name` |
 | `ALLOWED_HOSTS` | The address the app is served on, such as `loans.example.com` |
 | `CSRF_TRUSTED_ORIGINS` | The same address with https, such as `https://loans.example.com` |
+| `ADMIN_URL` | Where the admin is served, such as `manage-7f3k9q/`: no slash at the start, one at the end. Defaults to `admin/` |
 
 With `DEBUG=0` the app only works over https:
 - http is redirected to https;
@@ -50,6 +54,12 @@ The host must end https at its proxy and set `X-Forwarded-Proto`, which hosting 
 
 After the first deploy, create the first user with `python manage.py createsuperuser` in the host's
 shell. Then add the other users in the admin.
+
+I set `ADMIN_URL` to an address that is hard to guess, so bots that scan for `/admin/` find
+nothing. It comes from the environment because this repository is public. This only cuts down
+noise: the admin is still protected by its login, strong passwords and https, and only my own
+account has admin access. Make an address with
+`python -c "import secrets; print(f'manage-{secrets.token_hex(6)}/')"`.
 
 CI fails if `python manage.py check --deploy` gives any warning with these settings. I silenced one
 check, HSTS preload, and the reason is in `config/settings.py`.

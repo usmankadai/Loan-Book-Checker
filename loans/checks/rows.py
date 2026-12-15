@@ -46,7 +46,7 @@ def read_rows(file: IO[str]) -> list[LoanRow]:
     reader = csv.DictReader(file)
     missing = [c for c in COLUMNS if c not in (reader.fieldnames or [])]
     if missing:
-        raise FileError(f"Missing columns: {', '.join(missing)}")
+        raise FileError(f"Missing columns: {', '.join(missing)}. Add them and upload the file again.")
     return [
         LoanRow(number=n, values={c: (line.get(c) or "").strip() for c in COLUMNS})
         for n, line in enumerate(reader, start=2)

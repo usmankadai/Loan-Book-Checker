@@ -1,13 +1,22 @@
 {% extends "loans/base.html" %}
+{% block title %}Check a loan file – Loan Book Checker{% endblock %}
 {% block content %}
-<h1>Check a loan file</h1>
-<p>Upload a CSV and see every problem in it, with the row number to fix.</p>
+<div class="page-title">
+  <h1>Check a loan file</h1>
+  <p class="quiet lead">Upload a CSV and see every problem in it, with the row number to fix.</p>
+</div>
 
-<form method="post" enctype="multipart/form-data">
+<form class="form" method="post" enctype="multipart/form-data">
   {% csrf_token %}
-  {{ form.as_p }}
-  <button>Check file</button>
+  <div class="field">
+    {{ form.file.label_tag }}
+    {{ form.file.errors }}
+    {{ form.file }}
+  </div>
+  <div><button class="button">Check file</button></div>
 </form>
+
+<p class="notice">This is a demo. Use made-up data only.</p>
 
 {% if checked %}
 <section aria-labelledby="results">

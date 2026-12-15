@@ -26,7 +26,7 @@ Run the tests with `python manage.py test`. Run it with Postgres with `docker co
 | --- | --- |
 | Missing values | The borrower is blank |
 | Dates | 31 February, or a loan that ends before it starts |
-| Duplicates | Not written yet |
+| Duplicates | Two rows with the same loan reference |
 | Balances | Not written yet |
 
 ## How it works

@@ -52,7 +52,6 @@ class DateProblems(SimpleTestCase):
         self.assertEqual(date_problems([row(start_date="")]), [])
 
 
-@skip("Delete this line when you write duplicate_refs")
 class DuplicateRefs(SimpleTestCase):
     def test_different_refs_are_fine(self):
         self.assertEqual(duplicate_refs([row(2), row(3, loan_ref="LN-0002")]), [])

@@ -1,15 +1,80 @@
-"""YOURS TO WRITE (milestone 1 in AGENTS.md).
+"""The data an upload leaves behind: the file, its rows, and the problems found in them.
 
-You need three models:
+Money is DecimalField, never FloatField: a float stores 0.1 as a binary fraction that is
+slightly off, so sums drift by fractions of a penny. A Decimal stores exactly what was typed.
 
-Import   one uploaded file: file name, when it was uploaded, how many rows it had
-Loan     one row of that file: the nine columns in loans/checks/rows.py, plus its row number
-Issue    one problem found in a loan: field, code, message, and whether it is
-         open, fixed or accepted
-
-Questions to answer as you go (an interviewer may ask the same ones):
-- Why DecimalField for money, and never FloatField?
-- What should happen to the loans when an Import is deleted?
-- A messy row may have no valid start date. Which fields must allow null?
-- Which fields will you filter by often enough to want an index?
+A messy row can hold text that is not a number or a date. Those fields allow null, so
+"could not be read" is stored as NULL, not as a made-up 0 or a made-up date. Text fields
+stay non-null and use "" for blank, as Django recommends: one way to say "empty", not two.
 """
+
+from django.db import models
+
+MONEY = {"max_digits": 12, "decimal_places": 2}  # up to 9,999,999,999.99
+
+
+class Import(models.Model):
+    """One uploaded file."""
+
+    file_name = models.CharField(max_length=255)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    row_count = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["-uploaded_at"]
+
+    def __str__(self):
+        return f"{self.file_name} ({self.uploaded_at:%d %b %Y %H:%M})"
+
+
+class Loan(models.Model):
+    """One row of an uploaded file, with the nine columns in loans/checks/rows.py."""
+
+    # "import" is a Python keyword, so the link back to the file is called "upload".
+    # CASCADE: the loans only exist as part of their file, so deleting the file deletes them.
+    upload = models.ForeignKey(Import, on_delete=models.CASCADE, related_name="loans")
+    row_number = models.PositiveIntegerField()  # as seen in Excel: the header is row 1
+
+    loan_ref = models.CharField(max_length=50, blank=True)
+    borrower = models.CharField(max_length=200, blank=True)
+    principal = models.DecimalField(**MONEY, null=True, blank=True)
+    annual_rate = models.DecimalField(max_digits=6, decimal_places=3, null=True, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    amount_repaid = models.DecimalField(**MONEY, null=True, blank=True)
+    balance = models.DecimalField(**MONEY, null=True, blank=True)
+    status = models.CharField(max_length=20, blank=True)  # free text: the file may hold anything
+
+    class Meta:
+        ordering = ["upload", "row_number"]
+        constraints = [
+            models.UniqueConstraint(fields=["upload", "row_number"], name="one_loan_per_row"),
+        ]
+        # The duplicate check and searches look loans up by reference.
+        indexes = [models.Index(fields=["loan_ref"])]
+
+    def __str__(self):
+        return f"Row {self.row_number}: {self.loan_ref or '(no reference)'}"
+
+
+class Issue(models.Model):
+    """One problem found in one loan."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        FIXED = "fixed", "Fixed"
+        ACCEPTED = "accepted", "Accepted"
+
+    loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name="issues")
+    field = models.CharField(max_length=30)  # a column name from loans/checks/rows.py
+    code = models.CharField(max_length=30)  # missing, bad_date, ends_early, duplicate, balance
+    message = models.TextField()
+    status = models.CharField(max_length=10, choices=Status, default=Status.OPEN)
+
+    class Meta:
+        ordering = ["loan__row_number", "field"]
+        # The review page lists a loan's issues by status: open, fixed or accepted.
+        indexes = [models.Index(fields=["loan", "status"])]
+
+    def __str__(self):
+        return f"{self.loan}: {self.message}"

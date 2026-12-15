@@ -1,0 +1,31 @@
+{% extends "loans/base.html" %}
+{% block content %}
+<h1>Check a loan file</h1>
+<p>Upload a CSV and see every problem in it, with the row number to fix.</p>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Check file</button>
+</form>
+
+{% if checked %}
+<section aria-labelledby="results">
+  <h2 id="results">{{ issues|length }} problem{{ issues|length|pluralize }} in {{ row_count }} row{{ row_count|pluralize }}</h2>
+  {% if issues %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col" class="number">Row</th><th scope="col">Field</th><th scope="col">Problem</th></tr></thead>
+    <tbody>
+    {% for issue in issues %}
+      <tr><td class="number">{{ issue.row_number }}</td><td>{{ issue.field }}</td><td>{{ issue.message }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>Nothing wrong found.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

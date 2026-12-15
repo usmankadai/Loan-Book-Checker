@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Correct one value</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14573F}a:hover{color:#0B3527}
+:focus-visible{outline:3px solid #B87400;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+</style>
+</helmet>
+<div style="min-height:100vh;box-sizing:border-box;background:#FFFFFF;color:#16211D;font-family:'Public Sans',system-ui,sans-serif;font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:8px 40px;border-bottom:1px solid #CDD6D1">
+<a href="Main.dc.html" style="font-weight:700;font-size:17px;color:#16211D;text-decoration:none;margin-right:12px">Loan Book Checker</a>
+<nav aria-label="Main" style="display:flex;gap:24px;flex-grow:1"><a href="Main.dc.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:#16211D;box-shadow:inset 0 -3px 0 #16211D">Files</a><a href="Summary.dc.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500;color:#16211D;box-shadow:none">Summary</a><a href="History.dc.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500;color:#16211D;box-shadow:none">History</a></nav><span style="color:#52605A;font-size:15px">Rosa Osei, reviewer</span>
+<a href="SignIn.dc.html" style="font-size:15px;display:inline-flex;align-items:center;min-height:44px">Sign out</a>
+</header>
+<main style="box-sizing:border-box;max-width:980px;padding:32px 40px 56px;display:flex;flex-direction:column;gap:24px">
+<a href="Main.dc.html" style="display:inline-flex;align-items:center;min-height:44px;align-self:flex-start">Back to the 16 problems</a><section aria-labelledby="p" style="display:flex;flex-direction:column;gap:24px;max-width:560px">
+<div style="display:flex;flex-direction:column;gap:4px"><p style="margin:0;color:#52605A">Row 85, loan LN-0084, Birch Vets Ltd</p><h1 id="p" style="margin:0;font-size:30px;line-height:1.2;font-weight:700">Balance should be £247,000</h1></div>
+<div style="font-size:17px"><div style="display:flex;justify-content:space-between;gap:24px;padding:8px 10px;"><span>Principal</span><span>£489,000</span></div><div style="display:flex;justify-content:space-between;gap:24px;padding:8px 10px;"><span>Less amount repaid</span><span>£242,000</span></div><div style="display:flex;justify-content:space-between;gap:24px;padding:8px 10px;border-top:2px solid #16211D;font-weight:700;"><span>Balance should be</span><span>£247,000</span></div><div style="display:flex;justify-content:space-between;gap:24px;padding:8px 10px;background:#FFE39A;"><span>Balance in the file</span><span>£247,250</span></div><div style="display:flex;justify-content:space-between;gap:24px;padding:8px 10px;"><span>Difference</span><span>£250</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="v" style="font-weight:600">Correct balance (£)</label>
+<input id="v" type="text" inputmode="decimal" value="247000" style="box-sizing:border-box;width:220px;max-width:100%;height:48px;padding:0 12px;border:1px solid #52605A;border-radius:4px;font:500 18px/1 'Public Sans',system-ui,sans-serif;color:#16211D;background:#FFFFFF">
+<p style="margin:0;color:#52605A;font-size:15px">The whole file is checked again when you save.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" style="background:#14573F;color:#FFFFFF;border:1px solid #14573F;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:4px;font:600 16px/1.2 'Public Sans',system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer">Save correction</button><button type="button" style="background:#FFFFFF;color:#14573F;border:1px solid #14573F;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:4px;font:600 16px/1.2 'Public Sans',system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer">Accept £247,250 as it is</button></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":680}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

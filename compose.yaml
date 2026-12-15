@@ -1,0 +1,25 @@
+# For your own machine only: the passwords here are not secret.
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DEBUG: "0"
+      SECRET_KEY: local-only-change-me
+      DATABASE_URL: postgres://loans:loans@db:5432/loans
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: loans
+      POSTGRES_PASSWORD: loans
+      POSTGRES_DB: loans
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loans"]
+      interval: 3s
+      retries: 10
+volumes:
+  data:

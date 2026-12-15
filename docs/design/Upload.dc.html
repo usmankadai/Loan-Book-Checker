@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Upload</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14573F}a:hover{color:#0B3527}
+:focus-visible{outline:3px solid #B87400;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+</style>
+</helmet>
+<div style="min-height:100vh;box-sizing:border-box;background:#FFFFFF;color:#16211D;font-family:'Public Sans',system-ui,sans-serif;font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:8px 40px;border-bottom:1px solid #CDD6D1">
+<a href="Main.dc.html" style="font-weight:700;font-size:17px;color:#16211D;text-decoration:none;margin-right:12px">Loan Book Checker</a>
+<nav aria-label="Main" style="display:flex;gap:24px;flex-grow:1"><a href="Main.dc.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;color:#16211D;box-shadow:inset 0 -3px 0 #16211D">Files</a><a href="Summary.dc.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500;color:#16211D;box-shadow:none">Summary</a><a href="History.dc.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500;color:#16211D;box-shadow:none">History</a></nav><span style="color:#52605A;font-size:15px">Rosa Osei, reviewer</span>
+<a href="SignIn.dc.html" style="font-size:15px;display:inline-flex;align-items:center;min-height:44px">Sign out</a>
+</header>
+<main style="box-sizing:border-box;max-width:980px;padding:32px 40px 56px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-0.01em;text-wrap:balance">Check a loan file</h1><p style="margin:0;color:#52605A;max-width:68ch">Upload a CSV and see every problem in it, with the row number to fix.</p></div><form style="display:flex;flex-direction:column;gap:20px;max-width:620px">
+<div style="display:flex;flex-direction:column;gap:8px"><label for="f" style="font-weight:600">Loan file (CSV, up to 5MB)</label>
+<input id="f" type="file" accept=".csv" style="box-sizing:border-box;width:100%;padding:14px;border:1px solid #52605A;border-radius:4px;font:400 16px/1.4 'Public Sans',system-ui,sans-serif;color:#16211D;background:#FFFFFF"></div>
+<div><button type="button" style="background:#14573F;color:#FFFFFF;border:1px solid #14573F;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:4px;font:600 16px/1.2 'Public Sans',system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer">Check file</button></div></form>
+<p style="margin:0;padding:12px 14px;background:#F3F6F4;max-width:592px">This is a demo. Use made-up data only.</p>
+<section aria-labelledby="r" style="display:flex;flex-direction:column;gap:8px"><h2 id="r" style="margin:0;font-size:20px">Files checked before</h2><div style="overflow-x:auto"><table class="t" aria-label="Files checked before" style="width:100%;font-size:15px;line-height:1.35">
+<thead><tr><th scope="col" style="width:40%;box-sizing:border-box;text-align:left;padding:8px 10px;font-size:14px;font-weight:600;color:#52605A;border-bottom:2px solid #16211D;vertical-align:bottom">File</th><th scope="col" style="width:25%;box-sizing:border-box;text-align:left;padding:8px 10px;font-size:14px;font-weight:600;color:#52605A;border-bottom:2px solid #16211D;vertical-align:bottom">Uploaded</th><th scope="col" style="width:12%;box-sizing:border-box;text-align:right;padding:8px 10px;font-size:14px;font-weight:600;color:#52605A;border-bottom:2px solid #16211D;vertical-align:bottom">Rows</th><th scope="col" style="width:23%;box-sizing:border-box;text-align:right;padding:8px 10px;font-size:14px;font-weight:600;color:#52605A;border-bottom:2px solid #16211D;vertical-align:bottom">Still open</th></tr></thead>
+<tbody>
+<tr><td style="text-align:left;padding:8px 10px;border-bottom:1px solid #CDD6D1;vertical-align:middle;"><a href="Main.dc.html">loans_messy.csv</a></td><td style="text-align:left;padding:8px 10px;border-bottom:1px solid #CDD6D1;vertical-align:middle;">Today, 14:05</td><td style="text-align:right;padding:8px 10px;border-bottom:1px solid #CDD6D1;vertical-align:middle;">200</td><td style="text-align:right;padding:8px 10px;border-bottom:1px solid #CDD6D1;vertical-align:middle;font-weight:700">16</td></tr>
+</tbody></table></div></section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":680}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

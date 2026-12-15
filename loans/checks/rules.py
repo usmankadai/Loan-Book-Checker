@@ -2,13 +2,15 @@
 
 A rule reports only its own problem. If a value is blank or unreadable, skip it:
 another rule already reports that, and one mistake should not show up twice.
+
+Each issue says what is wrong in plain English, and keeps the text from the file as its value.
 """
 
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from .rows import COLUMNS, Issue, LoanRow
+from .rows import COLUMNS, LABELS, Issue, LoanRow
 
 Rule = Callable[[list[LoanRow]], list[Issue]]
 
@@ -16,7 +18,7 @@ Rule = Callable[[list[LoanRow]], list[Issue]]
 def missing_values(rows: list[LoanRow]) -> list[Issue]:
     """Every column must have a value."""
     return [
-        Issue(row.number, column, "missing", f"{column} is blank")
+        Issue(row.number, column, "missing", f"{LABELS[column]} is blank", "")
         for row in rows
         for column in COLUMNS
         if not row.get(column)
@@ -38,10 +40,14 @@ def date_problems(rows: list[LoanRow]) -> list[Issue]:
         for column in ("start_date", "end_date"):
             text = row.get(column)
             if text and parse_date(text) is None:
-                issues.append(Issue(row.number, column, "bad_date", f"'{text}' is not a valid date"))
+                issues.append(
+                    Issue(row.number, column, "bad_date", f"{LABELS[column]} is not a real date", text)
+                )
         start, end = parse_date(row.get("start_date")), parse_date(row.get("end_date"))
         if start and end and end < start:
-            issues.append(Issue(row.number, "end_date", "ends_early", "The loan ends before it starts"))
+            issues.append(
+                Issue(row.number, "end_date", "ends_early", "Ends before it starts", row.get("end_date"))
+            )
     return issues
 
 
@@ -55,7 +61,13 @@ def duplicate_refs(rows: list[LoanRow]) -> list[Issue]:
             continue  # blank: the missing rule reports it
         if ref in first_seen:
             issues.append(
-                Issue(row.number, "loan_ref", "duplicate", f"{ref} repeats row {first_seen[ref]}")
+                Issue(
+                    row.number,
+                    "loan_ref",
+                    "duplicate",
+                    f"Same loan reference as row {first_seen[ref]}",
+                    ref,
+                )
             )
         else:
             first_seen[ref] = row.number
@@ -69,6 +81,7 @@ NUMBER_COLUMNS = {
     "amount_repaid": (12, 2),
     "balance": (12, 2),
 }
+MONEY_COLUMNS = ("principal", "amount_repaid", "balance")
 
 
 def parse_number(text: str, column: str) -> Decimal | None:
@@ -88,14 +101,32 @@ def parse_number(text: str, column: str) -> Decimal | None:
     return value
 
 
+def format_money(value: Decimal) -> str:
+    """£247,000, or £0.20 when there are pennies. Negative amounts are -£250."""
+    sign = "-" if value < 0 else ""
+    value = abs(value)
+    if value == value.to_integral_value():
+        return f"{sign}£{value:,.0f}"
+    return f"{sign}£{value:,.2f}"
+
+
 def number_problems(rows: list[LoanRow]) -> list[Issue]:
     """Amounts and rates must be plain numbers, such as 10000 or 7.50."""
     return [
-        Issue(row.number, column, "bad_number", f"'{text}' is not a valid number")
+        Issue(row.number, column, "bad_number", f"{LABELS[column]} is not a valid number", text)
         for row in rows
         for column in NUMBER_COLUMNS
         if (text := row.get(column)) and parse_number(text, column) is None
     ]
+
+
+def expected_balance(row: LoanRow) -> Decimal | None:
+    """Principal minus amount repaid, or None if either cannot be read."""
+    principal = parse_number(row.get("principal"), "principal")
+    repaid = parse_number(row.get("amount_repaid"), "amount_repaid")
+    if principal is None or repaid is None:
+        return None
+    return principal - repaid
 
 
 def balance_mismatch(rows: list[LoanRow]) -> list[Issue]:
@@ -105,19 +136,18 @@ def balance_mismatch(rows: list[LoanRow]) -> list[Issue]:
     """
     issues = []
     for row in rows:
-        principal = parse_number(row.get("principal"), "principal")
-        repaid = parse_number(row.get("amount_repaid"), "amount_repaid")
+        expected = expected_balance(row)
         balance = parse_number(row.get("balance"), "balance")
-        if principal is None or repaid is None or balance is None:
+        if expected is None or balance is None:
             continue  # blank or unreadable: another rule reports it
-        expected = principal - repaid
         if balance != expected:
             issues.append(
                 Issue(
                     row.number,
                     "balance",
                     "balance",
-                    f"Balance is {row.get('balance')}, but principal minus amount repaid is {expected}",
+                    f"Balance should be {format_money(expected)}",
+                    row.get("balance"),
                 )
             )
     return issues

@@ -1,28 +1,97 @@
 {% extends "loans/base.html" %}
+{% load loans_extras %}
 {% block title %}{{ upload.file_name }} – Loan Book Checker{% endblock %}
+{% block main_class %}review-main{% endblock %}
 {% block content %}
 <div class="page-title">
-  <h1>{{ upload.file_name }}</h1>
-  <p class="quiet">{{ upload.row_count }} row{{ upload.row_count|pluralize }}, uploaded {{ upload.uploaded_at|date:"j M Y, H:i" }}</p>
+  <h1>{% if counts.open %}{{ counts.open }} problem{{ counts.open|pluralize }} to review{% elif total %}Every problem is dealt with{% else %}No problems found{% endif %}</h1>
+  <p class="quiet lead">{{ upload.file_name }}, {{ upload.row_count }} row{{ upload.row_count|pluralize }}<span class="only-wide">, uploaded {{ upload.uploaded_at|when }}</span></p>
 </div>
 
-<section aria-labelledby="problems">
-  <h2 id="problems">{{ issues|length }} problem{{ issues|length|pluralize }}</h2>
-  {% if issues %}
-  <div class="scroll">
-  <table>
-    <thead><tr><th scope="col" class="number">Row</th><th scope="col">Field</th><th scope="col">Problem</th></tr></thead>
-    <tbody>
-    {% for issue in issues %}
-      <tr><td class="number">{{ issue.loan.row_number }}</td><td>{{ issue.field }}</td><td>{{ issue.message }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  {% else %}
-  <p>Nothing wrong found.</p>
-  {% endif %}
-</section>
+{% if total %}
+<nav class="tabs" aria-label="Show problems that are">
+  {% for value, label, count in tabs %}
+  <a href="?status={{ value }}"{% if value == status %} aria-current="page"{% endif %}>{{ label }} <span>{{ count }}</span></a>
+  {% endfor %}
+</nav>
+{% endif %}
 
-<p><a href="{% url 'check_file' %}">Check another file</a></p>
+{% if page.object_list %}
+<div class="scroll only-wide">
+<table class="review" aria-label="{{ status|capfirst }} problems">
+  <thead><tr>
+    <th scope="col" class="number col-row">Row</th>
+    <th scope="col" class="col-problem">Problem</th>
+    <th scope="col" class="col-value">In the file</th>
+    <th scope="col" class="col-loan">Loan</th>
+    <th scope="col" class="col-borrower">Borrower</th>
+    <th scope="col" class="col-actions">{% if status == "open" %}<span class="visually-hidden">Actions</span>{% endif %}</th>
+  </tr></thead>
+  <tbody>
+  {% for issue in page %}
+    <tr>
+      <td class="number strong">{{ issue.loan.row_number }}</td>
+      <td class="problem">{{ issue.message }}</td>
+      <td><span class="wrong-value">{{ issue|in_file }}</span></td>
+      <td>{{ issue.loan.loan_ref|default:"Not given" }}</td>
+      <td{% if not issue.loan.borrower %} class="quiet"{% endif %}>{{ issue.loan.borrower|default:"Not given" }}</td>
+      <td>
+        {% if issue.status == "open" %}
+        <div class="row-actions">
+          <a class="button button-secondary" href="{% url 'correct_issue' issue.pk %}">Correct<span class="visually-hidden"> row {{ issue.loan.row_number }}: {{ issue.message }}</span></a>
+          <form method="post" action="{% url 'accept_issue' issue.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="page" value="{{ page.number }}">
+            <button class="button button-link">Accept<span class="visually-hidden"> row {{ issue.loan.row_number }}: {{ issue.message }}</span></button>
+          </form>
+        </div>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<ol class="problem-list only-narrow" aria-label="{{ status|capfirst }} problems">
+  {% for issue in page %}
+  <li>
+    <div class="problem-text">
+      <p class="problem-title">Row {{ issue.loan.row_number }}. {{ issue.message }}</p>
+      <p class="quiet">{{ issue.loan.loan_ref|default:"No reference" }}, {{ issue.loan.borrower|default:"no borrower" }}</p>
+      <p>In the file: <span class="wrong-value">{{ issue|in_file }}</span></p>
+    </div>
+    {% if issue.status == "open" %}
+    <div class="phone-actions">
+      <a class="button" href="{% url 'correct_issue' issue.pk %}">Correct<span class="visually-hidden"> row {{ issue.loan.row_number }}</span></a>
+      <form method="post" action="{% url 'accept_issue' issue.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="page" value="{{ page.number }}">
+        <button class="button button-secondary">Accept<span class="visually-hidden"> row {{ issue.loan.row_number }}</span></button>
+      </form>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+{% if page.has_other_pages %}
+<nav class="pages" aria-label="Pages">
+  {% if page.has_previous %}<a href="?status={{ status }}&amp;page={{ page.previous_page_number }}">Previous 50</a>{% endif %}
+  <span class="quiet">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?status={{ status }}&amp;page={{ page.next_page_number }}">Next 50</a>{% endif %}
+</nav>
+{% endif %}
+
+{% elif status == "open" and total %}
+<p class="done-text">{{ counts.fixed }} value{{ counts.fixed|pluralize }} {{ counts.fixed|pluralize:"was,were" }} corrected and {{ counts.accepted }} {{ counts.accepted|pluralize:"was,were" }} accepted as {{ counts.accepted|pluralize:"it is,they are" }}.</p>
+<div class="actions"><a class="button" href="{% url 'check_file' %}">Check another file</a></div>
+
+{% elif total %}
+<p>No {{ status }} problems yet.</p>
+
+{% else %}
+<p class="done-text">Nothing wrong was found in this file.</p>
+<div class="actions"><a class="button" href="{% url 'check_file' %}">Check another file</a></div>
+{% endif %}
 {% endblock %}

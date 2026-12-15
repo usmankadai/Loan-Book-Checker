@@ -31,7 +31,7 @@ class Upload(TestCase):
         self.assertRedirects(response, f"/imports/{Import.objects.get().pk}/")
 
     def test_clean_file(self):
-        self.assertContains(self.upload(f"{HEADER}\n{GOOD}\n".encode(), follow=True), "Nothing wrong found.")
+        self.assertContains(self.upload(f"{HEADER}\n{GOOD}\n".encode(), follow=True), "No problems found")
 
     def test_problem_shows_its_row_number(self):
         bad = GOOD.replace("Alder Joinery Ltd", "").replace("LN-0001", "LN-0002")
@@ -80,15 +80,15 @@ class SavedValues(TestCase):
         self.assertEqual(loan.principal, Decimal("10000"))
         self.assertEqual(loan.start_date, date(2024, 1, 1))
 
-    def test_unreadable_values_are_null_and_the_message_keeps_the_text(self):
+    def test_unreadable_values_are_null_and_the_issue_keeps_the_text(self):
         bad = GOOD.replace("2024-01-01", "31/02/2025").replace("10000", "ten thousand")
         self.client.post("/", {"file": SimpleUploadedFile("l.csv", f"{HEADER}\n{bad}\n".encode())})
         loan = Loan.objects.get()
         self.assertIsNone(loan.start_date)
         self.assertIsNone(loan.principal)
-        messages = [issue.message for issue in Issue.objects.all()]
-        self.assertTrue(any("31/02/2025" in m for m in messages))
-        self.assertTrue(any("ten thousand" in m for m in messages))
+        values = set(Issue.objects.values_list("value", flat=True))
+        self.assertLessEqual({"31/02/2025", "ten thousand"}, values)
+        self.assertEqual(loan.text_values["start_date"], "31/02/2025")
 
 
 class AllOrNothing(TestCase):
@@ -122,6 +122,6 @@ class ImportPage(TestCase):
         with SAMPLE.open("rb") as file:
             self.client.post("/", {"file": file})
         upload = Import.objects.get()
-        with self.assertNumQueries(2):  # the import, then the issues with their loans
+        with self.assertNumQueries(4):  # the import, the counts, the page count, the issues
             response = self.client.get(f"/imports/{upload.pk}/")
-        self.assertContains(response, "16 problems")
+        self.assertContains(response, "16 problems to review")

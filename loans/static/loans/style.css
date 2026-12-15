@@ -121,12 +121,90 @@ td { border-bottom: 1px solid var(--line); vertical-align: middle; }
 .number { text-align: right; }
 td .button { min-height: 36px; padding: 0 14px; font-size: 15px; }
 
-/* Phone */
-@media (max-width: 699px) {
-  .site-header { padding: 8px 20px; }
-  main { padding: 24px 20px 40px; }
-  td .button { min-height: 44px; }
-}
 
 .strong { font-weight: 700; }
 .col-file { width: 40%; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.button-secondary { background: var(--white); color: var(--action); }
+.button-link { border-color: transparent; background: transparent; color: var(--action); text-decoration: underline; }
+.back { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
+.hint { color: var(--text-quiet); font-size: 15px; }
+
+/* The thing that is wrong: always next to words that say what is wrong */
+.wrong-value { padding: 2px 6px; background: var(--wrong-value); }
+
+/* Review page */
+.review-main { max-width: 1280px; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0 4px;
+  border-bottom: 3px solid transparent;
+  color: var(--text-quiet);
+  font-weight: 500;
+  text-decoration: none;
+}
+.tabs a[aria-current="page"] { border-bottom-color: var(--text); color: var(--text); font-weight: 700; }
+table.review { min-width: 860px; }
+.col-row { width: 6%; }
+.col-problem { width: 30%; }
+.col-value { width: 14%; }
+.col-loan { width: 11%; }
+.col-borrower { width: 20%; }
+.col-actions { width: 19%; }
+td.problem { font-size: 16px; font-weight: 700; }
+.row-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+.pages a { display: inline-flex; align-items: center; min-height: 44px; }
+.done-text { max-width: 56ch; font-size: 18px; }
+
+.problem-list { margin: -16px 0 0; padding: 0; list-style: none; }
+.problem-list li { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.problem-text { display: flex; flex-direction: column; gap: 4px; }
+.problem-title { font-size: 18px; font-weight: 700; }
+.phone-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.phone-actions .button { width: 100%; }
+
+/* Correct one value */
+.correct { display: flex; flex-direction: column; gap: 24px; max-width: 560px; }
+.correct-title { display: flex; flex-direction: column; gap: 4px; }
+.correct .field { gap: 6px; }
+.sum { font-size: 17px; }
+.sum > div { display: flex; justify-content: space-between; gap: 24px; padding: 8px 10px; }
+.sum .sum-total { border-top: 2px solid var(--text); font-weight: 700; }
+.sum .sum-wrong { background: var(--wrong-value); }
+input[type="text"] {
+  width: 220px;
+  max-width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--text-quiet);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text);
+  font: 500 18px/1 var(--font);
+}
+
+/* Wide screens show the table; below 700px the list from ReviewPhone.dc.html */
+.only-narrow { display: none; }
+
+@media (max-width: 699px) {
+  .site-header { padding: 8px 20px; }
+  main { padding: 24px 20px 40px; }
+  .only-wide { display: none; }
+  .only-narrow { display: block; }
+  .correct h1 { font-size: 24px; }
+}

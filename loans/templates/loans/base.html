@@ -11,6 +11,7 @@
     <a class="site-name" href="{% url 'check_file' %}">Loan Book Checker</a>
     <nav class="site-nav" aria-label="Main">
       <a href="{% url 'check_file' %}"{% if request.resolver_match.url_name in files_pages %} aria-current="page"{% endif %}>Files</a>
+      <a href="{% url 'latest_summary' %}"{% if request.resolver_match.url_name in summary_pages %} aria-current="page"{% endif %}>Summary</a>
     </nav>
   </header>
   <main class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>

@@ -189,5 +189,6 @@ class SampleToNone(ReviewTestCase):
                 self.assertEqual(self.correct(issue, corrections[issue.code](issue)).status_code, 302)
         response = self.client.get(f"/imports/{upload.pk}/")
         self.assertContains(response, "Every problem is dealt with")
+        self.assertContains(response, f'href="/imports/{upload.pk}/summary/"')
         self.assertEqual(response.context["counts"], {"open": 0, "fixed": 12, "accepted": accepted})
         self.assertEqual(accepted, 4)

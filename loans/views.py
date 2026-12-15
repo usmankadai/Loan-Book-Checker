@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from . import review
+from .summary import summarise
 from .checks.rows import FileError
 from .forms import CorrectionForm, UploadForm
 from .imports import import_file
@@ -96,3 +97,26 @@ def review_url(upload_id: int, page: str | None) -> str:
     if page and page.isdigit():
         url += "?" + urlencode({"page": page})
     return url
+
+
+def summary(request, pk):
+    """The totals for one import, worked out by the database."""
+    upload = get_object_or_404(Import, pk=pk)
+    return render(
+        request,
+        "loans/summary.html",
+        {
+            "upload": upload,
+            "summary": summarise(upload),
+            "open_count": review.status_counts(upload)[Issue.Status.OPEN],
+        },
+    )
+
+
+def latest_summary(request):
+    """The Summary link in the header: the summary of the most recent file."""
+    latest = Import.objects.order_by("-uploaded_at", "-pk").first()
+    if latest is None:
+        return redirect("check_file")
+    return redirect("summary", pk=latest.pk)
+

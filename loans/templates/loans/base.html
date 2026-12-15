@@ -7,13 +7,23 @@
   <link rel="stylesheet" href="{% static 'loans/style.css' %}">
 </head>
 <body>
+  {% block header %}
   <header class="site-header">
     <a class="site-name" href="{% url 'check_file' %}">Loan Book Checker</a>
     <nav class="site-nav" aria-label="Main">
       <a href="{% url 'check_file' %}"{% if request.resolver_match.url_name in files_pages %} aria-current="page"{% endif %}>Files</a>
       <a href="{% url 'latest_summary' %}"{% if request.resolver_match.url_name in summary_pages %} aria-current="page"{% endif %}>Summary</a>
+      <a href="{% url 'latest_history' %}"{% if request.resolver_match.url_name in history_pages %} aria-current="page"{% endif %}>History</a>
     </nav>
+    {% if user.is_authenticated %}
+    <span class="site-user">{{ user.get_full_name|default:user.username }}{% if role %}, {{ role }}{% endif %}</span>
+    <form class="sign-out" method="post" action="{% url 'sign_out' %}">
+      {% csrf_token %}
+      <button class="link-button">Sign out</button>
+    </form>
+    {% endif %}
   </header>
+  {% endblock %}
   <main class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>
 </body>
 </html>

@@ -34,6 +34,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Every page needs a signed-in user, unless its view is marked login_not_required
+    # (Django's sign-in page is). Safer than remembering @login_required on each new view.
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -57,6 +60,11 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
+
+# Django's own sign-in. There is no sign-up: users are created in the admin.
+LOGIN_URL = "sign_in"
+LOGIN_REDIRECT_URL = "check_file"
+LOGOUT_REDIRECT_URL = "sign_in"
 
 # SQLite on your machine, Postgres in Docker (set through DATABASE_URL).
 DATABASES = {"default": dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}

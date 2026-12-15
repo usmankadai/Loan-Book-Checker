@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-title">
   <h1>{% if counts.open %}{{ counts.open }} problem{{ counts.open|pluralize }} to review{% elif total %}Every problem is dealt with{% else %}No problems found{% endif %}</h1>
-  <p class="quiet lead">{{ upload.file_name }}, {{ upload.row_count }} row{{ upload.row_count|pluralize }}<span class="only-wide">, uploaded {{ upload.uploaded_at|when }}</span></p>
+  <p class="quiet lead">{{ upload.file_name }}, {{ upload.row_count }} row{{ upload.row_count|pluralize }}<span class="only-wide">, uploaded {{ upload.uploaded_at|when }}{% if upload.uploaded_by %} by {{ upload.uploaded_by.get_full_name|default:upload.uploaded_by.username }}{% endif %}</span></p>
 </div>
 
 {% if total %}
@@ -38,12 +38,16 @@
       <td>
         {% if issue.status == "open" %}
         <div class="row-actions">
+          {% if perms.loans.change_loan %}
           <a class="button button-secondary" href="{% url 'correct_issue' issue.pk %}">Correct<span class="visually-hidden"> row {{ issue.loan.row_number }}: {{ issue.message }}</span></a>
+          {% endif %}
+          {% if perms.loans.accept_issue %}
           <form method="post" action="{% url 'accept_issue' issue.pk %}">
             {% csrf_token %}
             <input type="hidden" name="page" value="{{ page.number }}">
             <button class="button button-link">Accept<span class="visually-hidden"> row {{ issue.loan.row_number }}: {{ issue.message }}</span></button>
           </form>
+          {% endif %}
         </div>
         {% endif %}
       </td>
@@ -61,14 +65,16 @@
       <p class="quiet">{{ issue.loan.loan_ref|default:"No reference" }}, {{ issue.loan.borrower|default:"no borrower" }}</p>
       <p>In the file: <span class="wrong-value">{{ issue|in_file }}</span></p>
     </div>
-    {% if issue.status == "open" %}
+    {% if issue.status == "open" and perms.loans.change_loan %}
     <div class="phone-actions">
       <a class="button" href="{% url 'correct_issue' issue.pk %}">Correct<span class="visually-hidden"> row {{ issue.loan.row_number }}</span></a>
+      {% if perms.loans.accept_issue %}
       <form method="post" action="{% url 'accept_issue' issue.pk %}">
         {% csrf_token %}
         <input type="hidden" name="page" value="{{ page.number }}">
         <button class="button button-secondary">Accept<span class="visually-hidden"> row {{ issue.loan.row_number }}</span></button>
       </form>
+      {% endif %}
     </div>
     {% endif %}
   </li>
@@ -84,7 +90,7 @@
 {% endif %}
 
 {% elif status == "open" and total %}
-<p class="done-text">{{ counts.fixed }} value{{ counts.fixed|pluralize }} {{ counts.fixed|pluralize:"was,were" }} corrected and {{ counts.accepted }} {{ counts.accepted|pluralize:"was,were" }} accepted as {{ counts.accepted|pluralize:"it is,they are" }}.</p>
+<p class="done-text">{{ counts.fixed }} value{{ counts.fixed|pluralize }} {{ counts.fixed|pluralize:"was,were" }} corrected and {{ counts.accepted }} {{ counts.accepted|pluralize:"was,were" }} accepted as {{ counts.accepted|pluralize:"it is,they are" }}. The history shows who decided each one.</p>
 <div class="actions">
   <a class="button" href="{% url 'summary' upload.pk %}">See the summary</a>
   <a class="button button-secondary" href="{% url 'check_file' %}">Check another file</a>
@@ -96,5 +102,13 @@
 {% else %}
 <p class="done-text">Nothing wrong was found in this file.</p>
 <div class="actions"><a class="button" href="{% url 'check_file' %}">Check another file</a></div>
+{% endif %}
+
+{% if total %}
+<section aria-labelledby="recent">
+  <h2 id="recent">History of changes</h2>
+  {% include "loans/history_table.html" %}
+  {% if changes %}<p><a href="{% url 'history' upload.pk %}">See every change to this file</a></p>{% endif %}
+</section>
 {% endif %}
 {% endblock %}

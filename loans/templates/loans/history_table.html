@@ -1,0 +1,33 @@
+{% load loans_extras %}
+{% if changes %}
+<div class="scroll">
+<table class="history" aria-label="Changes">
+  <thead><tr>
+    <th scope="col" class="col-when">When</th>
+    <th scope="col">Who</th>
+    <th scope="col" class="number">Row</th>
+    <th scope="col">Loan</th>
+    <th scope="col">Field</th>
+    <th scope="col">Was</th>
+    <th scope="col">Now</th>
+    <th scope="col">Action</th>
+  </tr></thead>
+  <tbody>
+  {% for change in changes %}
+    <tr>
+      <td>{{ change.made_at|short_when }}</td>
+      <td>{{ change.user.get_full_name|default:change.user.username }}</td>
+      <td class="number strong">{{ change.loan.row_number }}</td>
+      <td>{{ change.loan.loan_ref|default:"Not given" }}</td>
+      <td>{{ change.field|label }}</td>
+      <td>{{ change|was }}</td>
+      <td class="strong nowrap">{{ change|now }}</td>
+      <td>{{ change.get_kind_display }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>No changes yet. Corrections and acceptances will be listed here.</p>
+{% endif %}

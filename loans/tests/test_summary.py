@@ -3,7 +3,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import connection
-from django.test import TestCase
+from loans.tests.helpers import SignedInTestCase
 
 from loans.models import Import, Loan
 from loans.summary import summarise
@@ -27,7 +27,7 @@ def run_sql(name: str, import_id: int) -> list[tuple]:
         return cursor.fetchall()
 
 
-class HandWorked(TestCase):
+class HandWorked(SignedInTestCase):
     """Five loans, with the answers worked out by hand.
 
     row  borrower   principal  balance   status
@@ -45,6 +45,7 @@ class HandWorked(TestCase):
     """
 
     def setUp(self):
+        super().setUp()
         self.upload = Import.objects.create(file_name="five.csv", row_count=5)
         rows = [
             ("Alder Ltd", "10000", "7500", "active"),
@@ -94,10 +95,11 @@ class HandWorked(TestCase):
         self.assertEqual((summary.total_lent, summary.late_owed, summary.top_borrowers), (0, 0, []))
 
 
-class SqlAgreesWithThePage(TestCase):
+class SqlAgreesWithThePage(SignedInTestCase):
     """Done when: the summary page and docs/summary.sql agree, on the whole sample file."""
 
     def setUp(self):
+        super().setUp()
         with SAMPLE.open("rb") as file:
             self.client.post("/", {"file": file})
         self.upload = Import.objects.get()
@@ -117,8 +119,9 @@ class SqlAgreesWithThePage(TestCase):
         self.assertEqual(len(top), 5)
 
 
-class SummaryPage(TestCase):
+class SummaryPage(SignedInTestCase):
     def setUp(self):
+        super().setUp()
         with SAMPLE.open("rb") as file:
             self.client.post("/", {"file": file})
         self.upload = Import.objects.get()

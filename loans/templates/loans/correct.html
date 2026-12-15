@@ -32,7 +32,9 @@
     </div>
     <div class="actions">
       <button class="button">Save correction</button>
+      {% if perms.loans.accept_issue %}
       <button class="button button-secondary" formaction="{% url 'accept_issue' issue.pk %}">Accept {{ issue|in_file }} as it is</button>
+      {% endif %}
     </div>
   </form>
 </section>

@@ -1,0 +1,9 @@
+{% extends "loans/base.html" %}
+{% block title %}Not allowed – Loan Book Checker{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>You can't do that</h1>
+  <p class="quiet lead">Your account doesn't allow this. Ask an administrator if you need it.</p>
+</div>
+<p><a href="{% url 'check_file' %}">Go to your files</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "loans/base.html" %}
+{% block title %}History of {{ upload.file_name }} – Loan Book Checker{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>History of changes</h1>
+  <p class="quiet lead">{{ upload.file_name }}. Newest first. Entries cannot be edited or deleted.</p>
+</div>
+{% include "loans/history_table.html" %}
+{% endblock %}

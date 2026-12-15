@@ -10,7 +10,7 @@ from .checks import LoanRow, run_checks
 from .checks.rows import COLUMNS
 from .checks.rules import expected_balance, parse_number
 from .imports import new_issue, typed_value
-from .models import Import, Issue
+from .models import Change, Import, Issue
 
 
 def status_counts(upload: Import) -> dict[str, int]:
@@ -20,21 +20,49 @@ def status_counts(upload: Import) -> dict[str, int]:
     )
 
 
-def accept(issue: Issue) -> None:
-    """The value is right as it is. Only an open issue can be accepted."""
-    Issue.objects.filter(pk=issue.pk, status=Issue.Status.OPEN).update(status=Issue.Status.ACCEPTED)
+@transaction.atomic
+def accept(issue: Issue, user) -> bool:
+    """The value is right as it is. Only an open issue can be accepted.
+
+    One transaction: the acceptance and its line in the history are saved together.
+    Returns False if the issue was no longer open, for example after a double click.
+    """
+    accepted = Issue.objects.filter(pk=issue.pk, status=Issue.Status.OPEN).update(
+        status=Issue.Status.ACCEPTED
+    )
+    if not accepted:
+        return False
+    Change.objects.create(
+        user=user,
+        loan=issue.loan,
+        field=issue.field,
+        old_value=issue.value,
+        new_value=issue.value,
+        kind=Change.Kind.ACCEPTANCE,
+    )
+    return True
 
 
 @transaction.atomic
-def correct(issue: Issue, text: str) -> None:
+def correct(issue: Issue, text: str, user) -> None:
     """Change the value the issue is about, then check the whole import again.
 
-    One transaction: the new value and the issues it creates or clears are saved together.
+    One transaction: the new value, its line in the history, and the issues it creates or
+    clears are saved together. If any part fails, none of it is saved.
     """
     loan = issue.loan
+    old = loan.text_values.get(issue.field, "")
     loan.text_values[issue.field] = text
     setattr(loan, issue.field, typed_value(issue.field, text))
     loan.save(update_fields=[issue.field, "text_values"])
+    Change.objects.create(
+        user=user,
+        loan=loan,
+        field=issue.field,
+        old_value=old[:255],
+        new_value=text[:255],
+        kind=Change.Kind.CORRECTION,
+    )
     recheck(loan.upload)
 
 

@@ -1,11 +1,12 @@
 from django.contrib import admin
 
-from .models import Import, Issue, Loan
+from .models import Change, Import, Issue, Loan
 
 
 @admin.register(Import)
 class ImportAdmin(admin.ModelAdmin):
-    list_display = ["file_name", "uploaded_at", "row_count"]
+    list_display = ["file_name", "uploaded_at", "uploaded_by", "row_count"]
+    list_select_related = ["uploaded_by"]
     search_fields = ["file_name"]
 
 
@@ -32,3 +33,23 @@ class IssueAdmin(admin.ModelAdmin):
     search_fields = ["loan__loan_ref", "message"]
     list_select_related = ["loan"]
     raw_id_fields = ["loan"]  # a plain id box: a dropdown of every loan would be huge
+
+
+@admin.register(Change)
+class ChangeAdmin(admin.ModelAdmin):
+    """The history can be read here, but not added to, edited or deleted."""
+
+    list_display = ["made_at", "user", "loan", "field", "old_value", "new_value", "kind"]
+    list_filter = ["kind", "made_at"]
+    search_fields = ["loan__loan_ref", "user__username"]
+    list_select_related = ["user", "loan"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+

@@ -1,0 +1,27 @@
+{% extends "loans/base.html" %}
+{% block title %}Sign in – Loan Book Checker{% endblock %}
+{% block header %}{% endblock %}
+{% block main_class %}sign-in{% endblock %}
+{% block content %}
+<p class="site-name">Loan Book Checker</p>
+<div class="page-title"><h1>Sign in</h1></div>
+
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}
+  <p class="error" id="sign-in-error">{{ form.non_field_errors.0 }}</p>
+  {% endif %}
+  <div class="field">
+    <label for="{{ form.username.id_for_label }}">Username</label>
+    <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" required autofocus{% if form.errors %} aria-invalid="true" aria-describedby="sign-in-error"{% endif %}>
+  </div>
+  <div class="field">
+    <label for="{{ form.password.id_for_label }}">Password</label>
+    <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" autocomplete="current-password" required{% if form.errors %} aria-invalid="true" aria-describedby="sign-in-error"{% endif %}>
+  </div>
+  <div><button class="button">Sign in</button></div>
+</form>
+
+<p class="quiet">Need an account? Ask an administrator to create one.</p>
+{% endblock %}

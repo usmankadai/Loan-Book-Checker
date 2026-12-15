@@ -6,6 +6,7 @@
   <p class="quiet lead">Upload a CSV and see every problem in it, with the row number to fix.</p>
 </div>
 
+{% if perms.loans.add_import %}
 <form class="form" method="post" enctype="multipart/form-data">
   {% csrf_token %}
   <div class="field">
@@ -15,6 +16,9 @@
   </div>
   <div><button class="button">Check file</button></div>
 </form>
+{% else %}
+<p class="notice">Your account can look at files but not upload them. Ask an administrator if you need to.</p>
+{% endif %}
 
 <p class="notice">This is a demo. Use made-up data only.</p>
 

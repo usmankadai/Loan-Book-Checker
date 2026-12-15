@@ -215,3 +215,46 @@ input[type="text"] {
 .summary-table table { font-size: 17px; }
 .summary-table th, .summary-table td { padding: 10px; }
 .col-measure { width: 60%; }
+
+/* Signed-in user and sign out, in the header */
+.site-user { color: var(--text-quiet); font-size: 15px; }
+.sign-out { display: inline-flex; }
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: 400 15px/1.45 var(--font);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Sign in */
+main.sign-in { max-width: 440px; padding: 96px 40px; }
+.sign-in .site-name { margin: 0; }
+.sign-in input[type="text"], .sign-in input[type="password"] { width: 100%; font: 400 16px/1 var(--font); }
+input[type="password"] {
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--text-quiet);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text);
+}
+.error { color: var(--error); font-weight: 700; }
+
+/* History */
+table.history { width: 100%; min-width: 760px; }
+table.history th, table.history td { padding: 12px 10px; }
+.col-when { width: 9%; }
+.nowrap { white-space: nowrap; }
+
+@media (max-width: 699px) {
+  main.sign-in { padding: 48px 20px; }
+}
+
+
+.sign-in .field { gap: 6px; }

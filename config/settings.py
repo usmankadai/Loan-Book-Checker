@@ -61,6 +61,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# Where the admin is served. Set ADMIN_URL on the host to an address that is hard to guess.
+# This only keeps bots that scan for /admin/ away: the admin's own login still protects it.
+# It is read from the environment because the repository is public.
+ADMIN_URL = os.environ.get("ADMIN_URL", "admin/")
+if not ADMIN_URL.endswith("/") or ADMIN_URL.startswith("/"):
+    raise ImproperlyConfigured('ADMIN_URL must look like "some-path/": no leading slash, one at the end.')
+
 # Django's own sign-in. There is no sign-up: users are created in the admin.
 LOGIN_URL = "sign_in"
 LOGIN_REDIRECT_URL = "check_file"

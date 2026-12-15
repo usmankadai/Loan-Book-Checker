@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
@@ -15,5 +16,5 @@ urlpatterns = [
     path("summary/", views.latest_summary, name="latest_summary"),
     path("issues/<int:pk>/correct/", views.correct_issue, name="correct_issue"),
     path("issues/<int:pk>/accept/", views.accept_issue, name="accept_issue"),
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),  # "admin/" unless ADMIN_URL is set
 ]

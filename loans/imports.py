@@ -52,10 +52,23 @@ def save_import(file_name: str, rows: list[LoanRow]) -> Import:
     loans = Loan.objects.bulk_create(loan_from_row(upload, row) for row in rows)
     loan_by_row = {loan.row_number: loan for loan in loans}
     Issue.objects.bulk_create(
-        Issue(loan=loan_by_row[found.row_number], field=found.field, code=found.code, message=found.message)
-        for found in run_checks(rows)
+        new_issue(loan_by_row[found.row_number], found) for found in run_checks(rows)
     )
     return upload
+
+
+def new_issue(loan: Loan, found) -> Issue:
+    """An Issue to save, from one the checks found."""
+    return Issue(loan=loan, field=found.field, code=found.code, message=found.message, value=found.value[:255])
+
+
+def typed_value(column: str, text: str):
+    """The value to store in the column: a Decimal, a date, or the text. None if unreadable."""
+    if column in NUMBER_COLUMNS:
+        return parse_number(text, column)
+    if column in DATE_COLUMNS:
+        return parse_date(text)
+    return text
 
 
 def loan_from_row(upload: Import, row: LoanRow) -> Loan:
@@ -63,7 +76,6 @@ def loan_from_row(upload: Import, row: LoanRow) -> Loan:
     return Loan(
         upload=upload,
         row_number=row.number,
-        **{column: row.get(column) for column in TEXT_COLUMNS},
-        **{column: parse_number(row.get(column), column) for column in NUMBER_COLUMNS},
-        **{column: parse_date(row.get(column)) for column in DATE_COLUMNS},
+        text_values=dict(row.values),
+        **{column: typed_value(column, text) for column, text in row.values.items()},
     )

@@ -76,7 +76,7 @@ class NumberProblems(SimpleTestCase):
     def test_text_is_reported_with_what_was_written(self):
         issues = number_problems([row(principal="ten thousand")])
         self.assertEqual(found(issues), [(2, "principal", "bad_number")])
-        self.assertIn("ten thousand", issues[0].message)
+        self.assertEqual(issues[0].value, "ten thousand")
 
     def test_too_many_pennies(self):
         self.assertEqual(found(number_problems([row(balance="7500.001")])), [(2, "balance", "bad_number")])
@@ -98,7 +98,8 @@ class BalanceMismatch(SimpleTestCase):
     def test_wrong_balance_says_what_was_expected(self):
         issues = balance_mismatch([row(balance="7750")])
         self.assertEqual(found(issues), [(2, "balance", "balance")])
-        self.assertIn("7500", issues[0].message)
+        self.assertIn("£7,500", issues[0].message)
+        self.assertEqual(issues[0].value, "7750")
 
     def test_pennies_are_exact(self):
         self.assertEqual(

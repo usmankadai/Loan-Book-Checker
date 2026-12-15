@@ -15,6 +15,14 @@ class LoanAdmin(admin.ModelAdmin):
     list_filter = ["status", "upload"]
     search_fields = ["loan_ref", "borrower"]
     list_select_related = ["upload"]  # one query for the list, not one per row
+    readonly_fields = ["text_values"]
+
+    def save_model(self, request, obj, form, change):
+        """Keep the text the checks run on in step with the columns changed here."""
+        for column in form.changed_data:
+            value = getattr(obj, column)
+            obj.text_values[column] = "" if value is None else str(value)
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(Issue)

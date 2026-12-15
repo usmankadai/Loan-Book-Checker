@@ -1,0 +1,39 @@
+{% extends "loans/base.html" %}
+{% load loans_extras %}
+{% block title %}Row {{ loan.row_number }}: {{ issue.message }} – Loan Book Checker{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'import_detail' loan.upload_id %}">Back to the {{ open_count }} problem{{ open_count|pluralize }}</a>
+
+<section class="correct" aria-labelledby="problem">
+  <div class="correct-title">
+    <p class="quiet">Row {{ loan.row_number }}, loan {{ loan.loan_ref|default:"with no reference" }}{% if loan.borrower %}, {{ loan.borrower }}{% endif %}</p>
+    <h1 id="problem">{{ issue.message }}</h1>
+  </div>
+
+  {% if sums %}
+  <div class="sum">
+    <div><span>Principal</span><span>{{ sums.principal|money }}</span></div>
+    <div><span>Less amount repaid</span><span>{{ sums.repaid|money }}</span></div>
+    <div class="sum-total"><span>Balance should be</span><span>{{ sums.expected|money }}</span></div>
+    <div class="sum-wrong"><span>Balance in the file</span><span>{{ sums.in_file|money }}</span></div>
+    <div><span>Difference</span><span>{{ sums.difference|money }}</span></div>
+  </div>
+  {% else %}
+  <p>In the file: <span class="wrong-value">{{ issue|in_file }}</span></p>
+  {% endif %}
+
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+    <div class="field">
+      {{ form.value.label_tag }}
+      {{ form.value.errors }}
+      {{ form.value }}
+      <p class="hint" id="{{ form.value.auto_id }}_helptext">{{ form.value.help_text }}</p>
+    </div>
+    <div class="actions">
+      <button class="button">Save correction</button>
+      <button class="button button-secondary" formaction="{% url 'accept_issue' issue.pk %}">Accept {{ issue|in_file }} as it is</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

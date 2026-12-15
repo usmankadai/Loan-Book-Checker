@@ -17,6 +17,20 @@ COLUMNS = (
 )
 
 
+# Each column's name in plain English, for messages and labels.
+LABELS = {
+    "loan_ref": "Loan reference",
+    "borrower": "Borrower",
+    "principal": "Principal",
+    "annual_rate": "Annual rate",
+    "start_date": "Start date",
+    "end_date": "End date",
+    "amount_repaid": "Amount repaid",
+    "balance": "Balance",
+    "status": "Status",
+}
+
+
 class FileError(Exception):
     """The file itself cannot be used, for example because a column is missing."""
 
@@ -39,7 +53,8 @@ class Issue:
     row_number: int
     field: str
     code: str
-    message: str
+    message: str  # what is wrong, in plain English
+    value: str  # the text in the file that is wrong ("" if it is blank)
 
 
 def read_rows(file: IO[str]) -> list[LoanRow]:

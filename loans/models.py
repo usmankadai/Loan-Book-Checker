@@ -45,6 +45,10 @@ class Loan(models.Model):
     balance = models.DecimalField(**MONEY, null=True, blank=True)
     status = models.CharField(max_length=20, blank=True)  # free text: the file may hold anything
 
+    # The nine values as text: as in the file, or as corrected since. The checks run on text,
+    # because a value that could not be read is null above, and "31/02/2025" must not be lost.
+    text_values = models.JSONField(default=dict)
+
     class Meta:
         ordering = ["upload", "row_number"]
         constraints = [
@@ -68,7 +72,8 @@ class Issue(models.Model):
     loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name="issues")
     field = models.CharField(max_length=30)  # a column name from loans/checks/rows.py
     code = models.CharField(max_length=30)  # missing, bad_date, ends_early, duplicate, balance
-    message = models.TextField()
+    message = models.TextField()  # what is wrong, in plain English
+    value = models.CharField(max_length=255, blank=True)  # the text in the file that is wrong
     status = models.CharField(max_length=10, choices=Status, default=Status.OPEN)
 
     class Meta:

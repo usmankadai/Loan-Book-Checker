@@ -15,7 +15,7 @@ TEXT_COLUMNS = ("loan_ref", "borrower", "status")
 DATE_COLUMNS = ("start_date", "end_date")
 
 
-def import_file(file: IO[bytes], file_name: str) -> Import:
+def import_file(file: IO[bytes], file_name: str, user=None) -> Import:
     """Read, check and save an uploaded CSV. Raises FileError if the file cannot be used."""
     try:
         # utf-8-sig: Excel adds an invisible marker to the start of the CSV files it saves.
@@ -26,7 +26,7 @@ def import_file(file: IO[bytes], file_name: str) -> Import:
     except csv.Error as error:
         raise FileError(str(error)) from None
     check_text_lengths(rows)
-    return save_import(file_name, rows)
+    return save_import(file_name, rows, user)
 
 
 def check_text_lengths(rows: list[LoanRow]) -> None:
@@ -42,12 +42,12 @@ def check_text_lengths(rows: list[LoanRow]) -> None:
 
 
 @transaction.atomic
-def save_import(file_name: str, rows: list[LoanRow]) -> Import:
+def save_import(file_name: str, rows: list[LoanRow], user=None) -> Import:
     """Save the import, its loans and its issues in one transaction, and return the import.
 
     If anything fails, the transaction is rolled back and nothing is saved.
     """
-    upload = Import.objects.create(file_name=file_name[:255], row_count=len(rows))
+    upload = Import.objects.create(file_name=file_name[:255], row_count=len(rows), uploaded_by=user)
     # bulk_create: one INSERT for all the rows, not one per row.
     loans = Loan.objects.bulk_create(loan_from_row(upload, row) for row in rows)
     loan_by_row = {loan.row_number: loan for loan in loans}

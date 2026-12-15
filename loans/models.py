@@ -8,6 +8,7 @@ A messy row can hold text that is not a number or a date. Those fields allow nul
 stay non-null and use "" for blank, as Django recommends: one way to say "empty", not two.
 """
 
+from django.conf import settings
 from django.db import models
 
 MONEY = {"max_digits": 12, "decimal_places": 2}  # up to 9,999,999,999.99
@@ -18,6 +19,10 @@ class Import(models.Model):
 
     file_name = models.CharField(max_length=255)
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    # Null for files uploaded before sign-in existed, or by a user who has since been deleted.
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="imports"
+    )
     row_count = models.PositiveIntegerField()
 
     class Meta:
@@ -80,6 +85,61 @@ class Issue(models.Model):
         ordering = ["loan__row_number", "field"]
         # The review page lists a loan's issues by status: open, fixed or accepted.
         indexes = [models.Index(fields=["loan", "status"])]
+        # Uploaders can correct values; only reviewers can accept a value as it is.
+        permissions = [("accept_issue", "Can accept a problem as it is")]
 
     def __str__(self):
         return f"{self.loan}: {self.message}"
+
+
+class ReadOnlyError(Exception):
+    """A change in the history was about to be edited or deleted."""
+
+
+class ChangeQuerySet(models.QuerySet):
+    """Blocks the bulk ways to edit or delete history: Change.objects.filter(...).update/delete."""
+
+    def update(self, **kwargs):
+        raise ReadOnlyError("The history cannot be edited.")
+
+    def delete(self):
+        raise ReadOnlyError("The history cannot be deleted.")
+
+
+class Change(models.Model):
+    """One correction or acceptance: who made it, when, and what the value was and is now.
+
+    Saved in the same transaction as the edit itself, so one is never saved without the other.
+    Read-only: once saved, it cannot be edited or deleted, here or in the admin.
+    """
+
+    class Kind(models.TextChoices):
+        CORRECTION = "correction", "Corrected"
+        ACCEPTANCE = "acceptance", "Accepted"
+
+    # PROTECT: a user or loan with history cannot be deleted, or the history would go with it.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="changes")
+    made_at = models.DateTimeField(auto_now_add=True)
+    loan = models.ForeignKey(Loan, on_delete=models.PROTECT, related_name="changes")
+    field = models.CharField(max_length=30)
+    old_value = models.CharField(max_length=255, blank=True)
+    new_value = models.CharField(max_length=255, blank=True)
+    kind = models.CharField(max_length=10, choices=Kind)
+
+    objects = ChangeQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-made_at", "-pk"]  # newest first
+        indexes = [models.Index(fields=["loan", "made_at"])]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} {self.field} on {self.loan} by {self.user}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ReadOnlyError("The history cannot be edited.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ReadOnlyError("The history cannot be deleted.")
+

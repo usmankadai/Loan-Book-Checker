@@ -6,7 +6,7 @@ from unittest import mock
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from loans.tests.helpers import SignedInTestCase
 
 from loans.checks.rows import COLUMNS
 from loans.models import Import, Issue, Loan
@@ -16,7 +16,7 @@ GOOD = "LN-0001,Alder Joinery Ltd,10000,7.50,2024-01-01,2026-01-01,2500,7500,act
 SAMPLE = Path(settings.BASE_DIR) / "sample_data" / "loans_messy.csv"
 
 
-class Upload(TestCase):
+class Upload(SignedInTestCase):
     def upload(self, content, name="loans.csv", follow=False):
         return self.client.post("/", {"file": SimpleUploadedFile(name, content)}, follow=follow)
 
@@ -73,7 +73,7 @@ class Upload(TestCase):
         self.assertEqual(response.context["imports"][0].still_open, 1)
 
 
-class SavedValues(TestCase):
+class SavedValues(SignedInTestCase):
     def test_values_are_typed(self):
         self.client.post("/", {"file": SimpleUploadedFile("l.csv", f"{HEADER}\n{GOOD}\n".encode())})
         loan = Loan.objects.get()
@@ -91,7 +91,7 @@ class SavedValues(TestCase):
         self.assertEqual(loan.text_values["start_date"], "31/02/2025")
 
 
-class AllOrNothing(TestCase):
+class AllOrNothing(SignedInTestCase):
     def test_a_failure_saves_nothing(self):
         content = f"{HEADER}\n{GOOD.replace('7500', '7750')}\n".encode()
         with mock.patch.object(Issue.objects, "bulk_create", side_effect=RuntimeError("disk full")):
@@ -101,7 +101,7 @@ class AllOrNothing(TestCase):
         self.assertFalse(Loan.objects.exists())
 
 
-class SampleFile(TestCase):
+class SampleFile(SignedInTestCase):
     def test_sample_gives_exactly_16_issues(self):
         with SAMPLE.open("rb") as file:
             self.client.post("/", {"file": file})
@@ -114,7 +114,7 @@ class SampleFile(TestCase):
         self.assertFalse(Issue.objects.exclude(status=Issue.Status.OPEN).exists())
 
 
-class ImportPage(TestCase):
+class ImportPage(SignedInTestCase):
     def test_unknown_import_is_404(self):
         self.assertEqual(self.client.get("/imports/999/").status_code, 404)
 
@@ -122,6 +122,8 @@ class ImportPage(TestCase):
         with SAMPLE.open("rb") as file:
             self.client.post("/", {"file": file})
         upload = Import.objects.get()
-        with self.assertNumQueries(4):  # the import, the counts, the page count, the issues
+        # Signing in, the import, the counts, the page count, the issues and the history:
+        # the same ten queries for 16 problems or 16,000.
+        with self.assertNumQueries(10):
             response = self.client.get(f"/imports/{upload.pk}/")
         self.assertContains(response, "16 problems to review")

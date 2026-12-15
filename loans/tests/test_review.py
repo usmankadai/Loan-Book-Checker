@@ -2,7 +2,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from loans.tests.helpers import SignedInTestCase
 
 from loans.checks.rows import COLUMNS
 from loans.models import Import, Issue, Loan
@@ -15,7 +15,7 @@ def row(ref, borrower="Alder Joinery Ltd", balance="7500"):
     return f"{ref},{borrower},10000,7.50,2024-01-01,2026-01-01,2500,{balance},active"
 
 
-class ReviewTestCase(TestCase):
+class ReviewTestCase(SignedInTestCase):
     def upload(self, *rows):
         content = "\n".join([HEADER, *rows]) + "\n"
         self.client.post("/", {"file": SimpleUploadedFile("loans.csv", content.encode())})
@@ -63,7 +63,10 @@ class ReviewPage(ReviewTestCase):
     def test_same_number_of_queries_for_any_number_of_problems(self):
         small = self.upload(row("LN-1", borrower=""))
         large = self.upload(*[row(f"LN-{n}", borrower="") for n in range(40)])
-        with self.assertNumQueries(4) as few:
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as few:
             self.client.get(f"/imports/{small.pk}/")
         with self.assertNumQueries(len(few.captured_queries)):
             self.client.get(f"/imports/{large.pk}/")

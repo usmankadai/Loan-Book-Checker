@@ -10,7 +10,7 @@
   <header class="site-header">
     <a class="site-name" href="{% url 'check_file' %}">Loan Book Checker</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="{% url 'check_file' %}"{% if request.resolver_match.url_name == "check_file" %} aria-current="page"{% endif %}>Files</a>
+      <a href="{% url 'check_file' %}"{% if request.resolver_match.url_name == "check_file" or request.resolver_match.url_name == "import_detail" %} aria-current="page"{% endif %}>Files</a>
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>

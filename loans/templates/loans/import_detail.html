@@ -1,0 +1,28 @@
+{% extends "loans/base.html" %}
+{% block title %}{{ upload.file_name }} – Loan Book Checker{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ upload.file_name }}</h1>
+  <p class="quiet">{{ upload.row_count }} row{{ upload.row_count|pluralize }}, uploaded {{ upload.uploaded_at|date:"j M Y, H:i" }}</p>
+</div>
+
+<section aria-labelledby="problems">
+  <h2 id="problems">{{ issues|length }} problem{{ issues|length|pluralize }}</h2>
+  {% if issues %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col" class="number">Row</th><th scope="col">Field</th><th scope="col">Problem</th></tr></thead>
+    <tbody>
+    {% for issue in issues %}
+      <tr><td class="number">{{ issue.loan.row_number }}</td><td>{{ issue.field }}</td><td>{{ issue.message }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>Nothing wrong found.</p>
+  {% endif %}
+</section>
+
+<p><a href="{% url 'check_file' %}">Check another file</a></p>
+{% endblock %}

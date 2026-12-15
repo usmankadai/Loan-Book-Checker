@@ -1,9 +1,13 @@
-from unittest import skip
-
 from django.test import SimpleTestCase
 
 from loans.checks.rows import LoanRow
-from loans.checks.rules import balance_mismatch, date_problems, duplicate_refs, missing_values
+from loans.checks.rules import (
+    balance_mismatch,
+    date_problems,
+    duplicate_refs,
+    missing_values,
+    number_problems,
+)
 
 GOOD = {
     "loan_ref": "LN-0001",
@@ -65,7 +69,28 @@ class DuplicateRefs(SimpleTestCase):
         self.assertEqual(duplicate_refs([row(2, loan_ref=""), row(3, loan_ref="")]), [])
 
 
-@skip("Delete this line when you write balance_mismatch")
+class NumberProblems(SimpleTestCase):
+    def test_good_numbers_are_fine(self):
+        self.assertEqual(number_problems([row()]), [])
+
+    def test_text_is_reported_with_what_was_written(self):
+        issues = number_problems([row(principal="ten thousand")])
+        self.assertEqual(found(issues), [(2, "principal", "bad_number")])
+        self.assertIn("ten thousand", issues[0].message)
+
+    def test_too_many_pennies(self):
+        self.assertEqual(found(number_problems([row(balance="7500.001")])), [(2, "balance", "bad_number")])
+
+    def test_too_big_for_the_column(self):
+        self.assertEqual(found(number_problems([row(principal="1" * 11)])), [(2, "principal", "bad_number")])
+
+    def test_not_a_number_words_are_refused(self):
+        self.assertEqual(len(number_problems([row(principal="NaN", balance="Infinity")])), 2)
+
+    def test_blank_is_left_to_the_missing_rule(self):
+        self.assertEqual(number_problems([row(principal="")]), [])
+
+
 class BalanceMismatch(SimpleTestCase):
     def test_correct_balance_is_fine(self):
         self.assertEqual(balance_mismatch([row()]), [])
